@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -20,7 +19,6 @@ export default function WalletConnect() {
     sol: number;
     musdc: number | null;
   } | null>(null);
-
   const [loading, setLoading] = useState(false);
 
   const refreshBalances = useCallback(async () => {
@@ -30,35 +28,19 @@ export default function WalletConnect() {
     }
 
     setLoading(true);
-
     try {
-      const lamports = await connection.getBalance(
-        publicKey,
-        "confirmed"
-      );
-
+      const lamports = await connection.getBalance(publicKey, "confirmed");
       let musdc: number | null = null;
 
       try {
-        const tokenAccount = await getAssociatedTokenAddress(
-          MUSDC_MINT,
-          publicKey
-        );
-
-        const tokenBalance = await connection.getTokenAccountBalance(
-          tokenAccount,
-          "confirmed"
-        );
-
+        const tokenAccount = await getAssociatedTokenAddress(MUSDC_MINT, publicKey);
+        const tokenBalance = await connection.getTokenAccountBalance(tokenAccount, "confirmed");
         musdc = Number(tokenBalance.value.uiAmountString ?? "0");
       } catch {
         musdc = null;
       }
 
-      setBalances({
-        sol: lamports / LAMPORTS_PER_SOL,
-        musdc,
-      });
+      setBalances({ sol: lamports / LAMPORTS_PER_SOL, musdc });
     } catch (error) {
       console.error("Balance loading failed:", error);
     } finally {
@@ -68,47 +50,54 @@ export default function WalletConnect() {
 
   useEffect(() => {
     void refreshBalances();
-
     const interval = setInterval(() => {
-      void refreshBalances();
+      if (document.visibilityState === "visible") void refreshBalances();
     }, 30000);
-
     return () => clearInterval(interval);
   }, [refreshBalances]);
 
   async function handleClick() {
-    if (connected) {
-      await disconnect();
-    } else {
-      setVisible(true);
-    }
+    if (connected) await disconnect();
+    else setVisible(true);
   }
 
   const address = publicKey?.toBase58();
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="wallet-control">
       <button
         type="button"
         onClick={handleClick}
-        className="rounded-xl bg-[#9AF25A] px-6 py-4 font-bold text-black hover:brightness-110 transition"
+        className={`wallet-connect-trigger ${connected ? "is-connected" : ""}`}
+        title={connected ? "Click to disconnect wallet" : "Connect your Phantom wallet"}
+        aria-label={connected ? "Disconnect wallet" : "Connect wallet"}
       >
-        {connected && address
-          ? `${address.slice(0, 4)}...${address.slice(-4)}`
-          : "Connect Wallet"}
+        <span className="wallet-dot" aria-hidden="true" />
+        {connected && address ? (
+          <>
+            <span>Connected</span>
+            <span>{`${address.slice(0, 4)}…${address.slice(-4)}`}</span>
+          </>
+        ) : (
+          <>
+            <span>Connect wallet</span>
+            <span aria-hidden="true">↗</span>
+          </>
+        )}
       </button>
 
       {connected && (
-        <div className="flex gap-3 text-xs text-gray-300">
-          <span>
-            SOL: {loading && !balances
-              ? "Loading..."
-              : balances?.sol.toFixed(3) ?? "—"}
-          </span>
-
-          <span>
-            mUSDC: {balances?.musdc?.toFixed(2) ?? "—"}
-          </span>
+        <div className="wallet-balances" aria-label="Wallet balances">
+          <div className="wallet-balance">
+            <span className="wallet-balance-label">SOL</span>
+            <span className="wallet-balance-value">
+              {loading && !balances ? "Loading" : balances?.sol.toFixed(3) ?? "—"}
+            </span>
+          </div>
+          <div className="wallet-balance">
+            <span className="wallet-balance-label">mUSDC</span>
+            <span className="wallet-balance-value">{balances?.musdc?.toFixed(2) ?? "—"}</span>
+          </div>
         </div>
       )}
     </div>
