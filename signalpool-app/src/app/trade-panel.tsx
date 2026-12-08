@@ -121,31 +121,30 @@ export default function TradePanel({
     setSubmitting(true);
 
     try {
-      const unsignedTransaction = Transaction.from(
-        decodeBase64(prepared.transaction)
-      );
+const unsignedTransaction = Transaction.from(
+  decodeBase64(prepared.transaction)
+);
 
-      // Phantom must approve this transaction.
-      const signedTransaction = await signTransaction(
-        unsignedTransaction
-      );
+const latest = await connection.getLatestBlockhash("confirmed");
+unsignedTransaction.recentBlockhash = latest.blockhash;
 
-      const txSignature = await connection.sendRawTransaction(
-        signedTransaction.serialize(),
-        {
-          skipPreflight: false,
-          maxRetries: 3,
-        }
-      );
+const signedTransaction = await signTransaction(unsignedTransaction);
 
-      const confirmation = await connection.confirmTransaction(
-        {
-          signature: txSignature,
-          blockhash: prepared.blockhash,
-          lastValidBlockHeight: prepared.lastValidBlockHeight,
-        },
-        "confirmed"
-      );
+const txSignature = await connection.sendRawTransaction(
+  signedTransaction.serialize(),
+  {
+    skipPreflight: false,
+    maxRetries: 5,
+  }
+);
+
+const confirmation = await connection.confirmTransaction(
+  {
+    signature: txSignature,
+    ...latest,
+  },
+  "confirmed"
+);
 
       if (confirmation.value.err) {
         throw new Error("The Solana transaction failed.");

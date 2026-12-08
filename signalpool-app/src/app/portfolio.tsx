@@ -97,27 +97,29 @@ async function claimWinnings(marketAddress: string) {
       throw new Error(data.error || "Could not prepare winnings claim.");
     }
 
-    const binary = atob(data.transaction);
-    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
-    const transaction = Transaction.from(bytes);
+const binary = atob(data.transaction);
+const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+const transaction = Transaction.from(bytes);
 
-    const signature = await sendTransaction(transaction, connection);
+const latest = await connection.getLatestBlockhash("confirmed");
+transaction.recentBlockhash = latest.blockhash;
 
-    const confirmation = await connection.confirmTransaction(
-      {
-        signature,
-        blockhash: data.blockhash,
-        lastValidBlockHeight: data.lastValidBlockHeight,
-      },
-      "confirmed"
-    );
+const signature = await sendTransaction(transaction, connection);
 
-    if (confirmation.value.err) {
-      throw new Error("Winnings claim transaction failed.");
-    }
+const confirmation = await connection.confirmTransaction(
+  {
+    signature,
+    ...latest,
+  },
+  "confirmed"
+);
 
-    alert("Winnings successfully redeemed!");
-    await refresh();
+if (confirmation.value.err) {
+  throw new Error("Winnings claim transaction failed.");
+}
+
+alert("Winnings successfully redeemed!");
+await refresh();
 
   } catch (err) {
     setError(
