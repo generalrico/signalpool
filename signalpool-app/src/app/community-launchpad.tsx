@@ -592,7 +592,7 @@ export default function CommunityLaunchpad() {
                 </div>
 
                 <div className="mb-6 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-[#a3f75b]/5 p-4">
+                  <div className="rounded-xl bg-[#008000]/5 p-4">
                     <p className="text-xs text-gray-500">YES COMMITMENTS</p>
                     <p className="mt-2 text-xl font-bold text-[#a3f75b]">
                       {vault.yesTotal.toFixed(2)}

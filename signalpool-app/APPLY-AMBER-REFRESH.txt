@@ -1,0 +1,22 @@
+SIGNALPOOL AMBER DASHBOARD REFRESH
+
+This patch replaces four existing files only:
+
+1. src/app/page.tsx
+2. src/app/globals.css
+3. src/app/wallet-connect.tsx
+4. src/app/portfolio.tsx
+
+Apply from the project root (the folder containing package.json). Extract this ZIP into that folder and allow overwrite.
+
+Then run:
+  npm.cmd run build
+
+If the build succeeds:
+  git add src/app/page.tsx src/app/globals.css src/app/wallet-connect.tsx src/app/portfolio.tsx
+  git commit -m "Redesign SignalPool amber trading dashboard"
+  git push origin main
+
+Vercel should automatically deploy the new commit.
+
+The patch preserves the existing Live Markets, Community Launchpad, LP Dashboard, and Resolution Panel components and does not alter their Solana transaction logic.
