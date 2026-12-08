@@ -184,6 +184,7 @@ const displayedMarkets = [...matchingMarkets]
           const secondsRemaining = market.endTs - now;
           const countdown = formatMarketCountdown(secondsRemaining);
           const endingSoon = secondsRemaining > 0 && secondsRemaining <= 86400;
+          const critical = secondsRemaining > 0 && secondsRemaining <= 60 * 60;
 
           return (
             <article
@@ -191,21 +192,37 @@ const displayedMarkets = [...matchingMarkets]
               className="rounded-2xl border border-white/10 bg-[#101A22] p-5"
             >
               <div className="market-card-topline">
-                <span className={`market-countdown ${endingSoon ? "market-countdown-urgent" : ""} ${secondsRemaining <= 0 ? "market-countdown-ended" : ""}`}>
-                  {market.resolved ? "RESULT DECLARED" : secondsRemaining <= 0 ? "TIME EXPIRED" : `ENDS IN ${countdown}`}
-                </span>
-                <span className="text-xs font-bold text-[#a3f75b]">
-                  ON-CHAIN
-                </span>
 
-                <span className="text-xs text-gray-400">
-                  {market.resolved
-                    ? `RESOLVED: ${market.winningSide === 1 ? "YES" : "NO"}`
-                    : market.endTs <= now
-                      ? "ENDED · AWAITING RESOLUTION"
-                      : "ACTIVE"}
-                </span>
-              </div>
+  <span
+    className={`market-countdown
+      ${endingSoon ? "market-countdown-urgent" : ""}
+      ${critical ? "market-countdown-critical" : ""}
+      ${secondsRemaining <= 0 ? "market-countdown-ended" : ""}
+    `}
+  >
+    {market.resolved
+      ? "RESULT DECLARED"
+      : secondsRemaining <= 0
+        ? "TIME EXPIRED"
+        : `ENDS IN ${countdown}`}
+  </span>
+
+  <div className="market-card-meta">
+    <span className="market-onchain-label">
+      <span className="market-onchain-dot" />
+      ON-CHAIN
+    </span>
+
+    <span className={`market-state-label ${market.resolved ? "market-state-resolved" : secondsRemaining <= 0 ? "market-state-ended" : ""}`}>
+      {market.resolved
+        ? `RESOLVED: ${market.winningSide === 1 ? "YES" : "NO"}`
+        : market.endTs <= now
+          ? "ENDED · AWAITING RESOLUTION"
+          : "ACTIVE"}
+    </span>
+  </div>
+
+</div>
 
               <h3 className="min-h-14 text-lg font-bold text-white">
                 {market.name}

@@ -91,37 +91,88 @@ export default function WalletConnect() {
     );
   }
 
-  return (
-    <div className="wallet-control wallet-connected-card sidebar-wallet-connected" aria-label="Connected wallet and balances">
-      <div className="wallet-identity">
+
+return (
+  <div
+    className="wallet-control wallet-connected-card sidebar-wallet-connected wallet-panel-clean"
+    aria-label="Connected wallet and balances"
+  >
+    <div className="wallet-panel-header">
+      <div className="wallet-panel-identity">
         <span className="wallet-avatar" aria-hidden="true">P</span>
-        <div className="wallet-identity-copy">
-          <span className="wallet-overline"><span className="wallet-live-dot" /> ON </span>
-        </div>
-        <button type="button" className="wallet-icon-button" onClick={() => void copyAddress()} title="Copy wallet address" aria-label="Copy wallet address">
-          {copied ? "✓" : "▢"}
-        </button>
-      </div>
-
-      <div className="wallet-balance-group">
-        <div className="wallet-balance">
-          <span className="wallet-balance-label">SOL</span>
-          <strong className={`wallet-balance-value ${hidden ? "wallet-balance-hidden" : ""}`}>{hidden ? "••••••" : loading && !balances ? "…" : balances?.sol.toFixed(3) ?? "—"}</strong>
-        </div>
-        <div className="wallet-balance">
-          <span className="wallet-balance-label">mUSDC</span>
-          <strong className={`wallet-balance-value ${hidden ? "wallet-balance-hidden" : ""}`}>{hidden ? "••••••" : loading && !balances ? "…" : balances?.musdc.toFixed(2) ?? "—"}</strong>
+        <div className="wallet-panel-details">
+          <span className="wallet-panel-title">Connected wallet</span>
+          <span className="wallet-panel-network">
+            <span className="wallet-live-dot" />
+            SOLANA DEVNET
+          </span>
         </div>
       </div>
 
-      <div className="wallet-actions">
-        <button type="button" className="wallet-icon-button visibility-button" onClick={() => setHidden((value) => !value)} aria-label={hidden ? "Show balances" : "Hide balances"} aria-pressed={hidden} title={hidden ? "Show balances" : "Hide balances"}>
+      <button
+        type="button"
+        className="wallet-icon-button wallet-panel-copy"
+        onClick={() => void copyAddress()}
+        title="Copy wallet address"
+        aria-label="Copy wallet address"
+      >
+        {copied ? "✓" : "▢"}
+      </button>
+    </div>
+
+    <div className="wallet-panel-balance-heading">
+      <span>YOUR BALANCE</span>
+      <div className="wallet-panel-tools">
+        <button
+          type="button"
+          className="wallet-icon-button"
+          onClick={() => setHidden((value) => !value)}
+          aria-label={hidden ? "Show balances" : "Hide balances"}
+          title={hidden ? "Show balances" : "Hide balances"}
+        >
           {hidden ? "◉" : "◎"}
         </button>
-        <button type="button" className="wallet-refresh-button" onClick={() => void refreshBalances()} disabled={loading} title="Refresh wallet balances">↻</button>
-        <button type="button" className="wallet-disconnect-button" onClick={() => void disconnect()}>Disconnect</button>
+
+        <button
+          type="button"
+          className="wallet-icon-button"
+          onClick={() => void refreshBalances()}
+          disabled={loading}
+          title="Refresh balances"
+          aria-label="Refresh balances"
+        >
+          ↻
+        </button>
       </div>
-      {balanceError && <span className="wallet-balance-error">{balanceError}</span>}
     </div>
-  );
+
+    <div className="wallet-panel-assets">
+      <div className="wallet-panel-asset">
+        <span>SOL</span>
+        <strong className={hidden ? "wallet-balance-hidden" : ""}>
+          {hidden ? "••••••" : loading && !balances ? "…" : balances?.sol.toFixed(3) ?? "—"}
+        </strong>
+      </div>
+
+      <div className="wallet-panel-asset">
+        <span>mUSDC</span>
+        <strong className={hidden ? "wallet-balance-hidden" : ""}>
+          {hidden ? "••••••" : loading && !balances ? "…" : balances?.musdc.toFixed(2) ?? "—"}
+        </strong>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      className="wallet-panel-disconnect"
+      onClick={() => void disconnect()}
+    >
+      Disconnect wallet
+    </button>
+
+    {balanceError && (
+      <span className="wallet-balance-error">{balanceError}</span>
+    )}
+  </div>
+ );
 }

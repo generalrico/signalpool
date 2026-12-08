@@ -354,3 +354,232 @@ button:disabled { cursor: not-allowed; }
   gap: 14px;
   margin-bottom: 18px;
 }
+
+/* Clean connected wallet panel */
+.wallet-panel-clean {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 16px;
+  border: 1px solid rgba(218, 163, 99, 0.2);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #171d22, #10171d);
+  min-width: 0;
+}
+
+.wallet-panel-header,
+.wallet-panel-identity,
+.wallet-panel-tools,
+.wallet-panel-balance-heading {
+  display: flex;
+  align-items: center;
+}
+
+.wallet-panel-header {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wallet-panel-identity {
+  gap: 11px;
+  min-width: 0;
+}
+
+.wallet-panel-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.wallet-panel-title {
+  color: #f5eee5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.wallet-panel-network {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #9ca9a9;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.wallet-panel-copy {
+  flex-shrink: 0;
+}
+
+.wallet-panel-balance-heading {
+  justify-content: space-between;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.wallet-panel-balance-heading > span {
+  color: #89949b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.wallet-panel-tools {
+  gap: 7px;
+}
+
+.wallet-panel-assets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wallet-panel-asset {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.025);
+}
+
+.wallet-panel-asset span {
+  color: #9ba5aa;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.wallet-panel-asset strong {
+  color: #fff7ec;
+  font-size: 17px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-panel-disconnect {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 9px;
+  background: rgba(255,255,255,0.035);
+  color: #c5cdd0;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.wallet-panel-disconnect:hover {
+  background: rgba(220, 75, 75, 0.12);
+  color: #ffaaaa;
+}
+/* Market card header layout */
+.market-card-topline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+/* Countdown */
+.market-countdown {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+}
+
+/* Five hours or less */
+.market-countdown-urgent {
+  color: #ff6565 !important;
+  animation: market-countdown-glow 2s ease-in-out infinite;
+}
+
+/* One hour or less */
+.market-countdown-critical {
+  color: #ff3535 !important;
+  animation: market-countdown-glow 0.9s ease-in-out infinite;
+}
+
+/* Expired */
+.market-countdown-ended {
+  color: #929292 !important;
+  animation: none !important;
+  text-shadow: none !important;
+}
+
+/* Secondary market information */
+.market-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.market-onchain-label,
+.market-state-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.market-onchain-label {
+  color: #a3f75b;
+  background: rgba(163, 247, 91, 0.08);
+  border: 1px solid rgba(163, 247, 91, 0.18);
+}
+
+.market-onchain-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a3f75b;
+  box-shadow: 0 0 7px rgba(163, 247, 91, 0.7);
+}
+
+.market-state-label {
+  color: #aeb8c0;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.market-state-resolved {
+  color: #a3f75b;
+}
+
+.market-state-ended {
+  color: #ffad75;
+}
+
+/* Countdown glow and dim effect */
+@keyframes market-countdown-glow {
+  0%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 4px rgba(255, 70, 70, 0.25);
+  }
+
+  50% {
+    opacity: 0.48;
+    text-shadow:
+      0 0 8px rgba(255, 55, 55, 0.65),
+      0 0 17px rgba(255, 55, 55, 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-countdown-urgent,
+  .market-countdown-critical {
+    animation: none;
+  }
+}
