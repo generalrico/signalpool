@@ -4,6 +4,8 @@
 import { useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Transaction } from "@solana/web3.js";
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 type Market = {
   address: string;
@@ -56,6 +58,11 @@ export default function TradePanel({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [signature, setSignature] = useState("");
+  const [portalReady, setPortalReady] = useState(false);
+
+useEffect(() => {
+  setPortalReady(true);
+}, []);
 
   function changeSide(nextSide: "yes" | "no") {
     setSide(nextSide);
@@ -178,7 +185,9 @@ const confirmation = await connection.confirmTransaction(
     ? Number(prepared.fee) / 1_000_000
     : 0;
 
-  return (
+if (!portalReady) return null;
+
+return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 p-4">
       <div className="my-auto w-full max-w-lg rounded-3xl border border-white/10 bg-[#101A22] p-6 shadow-2xl sm:p-8">
 
@@ -340,6 +349,7 @@ const confirmation = await connection.confirmTransaction(
           Solana Devnet · Test funds only · 1% slippage protection
         </p>
       </div>
-    </div>
+       </div>,
+    document.body
   );
 }
