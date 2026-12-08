@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Transaction } from "@solana/web3.js";
+import { signAndSend } from "../lib/send-transaction";
 
 type PendingMarket = {
   address: string;
@@ -21,7 +22,7 @@ function decodeBase64(value: string) {
 
 export default function ResolutionPanel() {
   const { connection } = useConnection();
-  const { connected, publicKey, sendTransaction } = useWallet();
+  const { connected, publicKey, signTransaction } = useWallet();
 
   const [markets, setMarkets] = useState<PendingMarket[]>([]);
   const [loading, setLoading] = useState(false);
@@ -76,7 +77,7 @@ try {
     marketAddress: string,
     side: "yes" | "no"
   ) {
-    if (!publicKey || !sendTransaction) return;
+    if (!publicKey || !signTransaction) return;
 
     const confirmed = window.confirm(
       `You are recording ${side.toUpperCase()} as the winning outcome. ` +
@@ -111,25 +112,11 @@ try {
       );
 
 
-const latest = await connection.getLatestBlockhash("confirmed");
-transaction.recentBlockhash = latest.blockhash;
-
-const signature = await sendTransaction(
+const signature = await signAndSend(
+  connection,
   transaction,
-  connection
+  signTransaction
 );
-
-const result = await connection.confirmTransaction(
-  {
-    signature,
-    ...latest,
-  },
-  "confirmed"
-);
-
-      if (result.value.err) {
-        throw new Error("Market resolution transaction failed.");
-      }
 
       setNotice(
         `Market resolved as ${side.toUpperCase()}. Transaction: ${signature}`

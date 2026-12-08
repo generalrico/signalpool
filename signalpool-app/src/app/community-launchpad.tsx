@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Transaction } from "@solana/web3.js";
+import { signAndSend } from "../lib/send-transaction";
 
 type Vault = {
   vaultPda: string;
@@ -46,7 +47,7 @@ function formatDate(timestamp: number) {
 export default function CommunityLaunchpad() {
 
   const { connection } = useConnection();
-  const { connected, publicKey, sendTransaction } = useWallet();
+  const { connected, publicKey, signTransaction } = useWallet();
   const walletAddress = publicKey?.toBase58();
   const [vaults, setVaults] = useState<Vault[]>([]);
   const [loading, setLoading] = useState(true);
@@ -165,26 +166,11 @@ useEffect(() => {
     );
 
 
-const latest = await connection.getLatestBlockhash("confirmed");
-transaction.recentBlockhash = latest.blockhash;
-
-const signature = await sendTransaction(
+const signature = await signAndSend(
+  connection,
   transaction,
-  connection
+  signTransaction
 );
-
-const confirmation = await connection.confirmTransaction(
-  {
-    signature,
-    ...latest,
-  },
-  "confirmed"
-);
-
-
-    if (confirmation.value.err) {
-      throw new Error("The Solana transaction failed.");
-    }
 
     return { ...data, signature };
   }

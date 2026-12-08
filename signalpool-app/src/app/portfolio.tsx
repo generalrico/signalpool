@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { Transaction } from "@solana/web3.js";
+import { signAndSend } from "../lib/send-transaction";
 
 type Position = {
   marketAddress: string;
@@ -17,7 +18,7 @@ type Position = {
 };
 
 export default function Portfolio() {
- const { connected, publicKey, sendTransaction } = useWallet();
+ const { connected, publicKey, signTransaction } = useWallet();
 const { connection } = useConnection();
 const [claimingMarket, setClaimingMarket] = useState<string | null>(null);
 
@@ -101,22 +102,11 @@ const binary = atob(data.transaction);
 const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
 const transaction = Transaction.from(bytes);
 
-const latest = await connection.getLatestBlockhash("confirmed");
-transaction.recentBlockhash = latest.blockhash;
-
-const signature = await sendTransaction(transaction, connection);
-
-const confirmation = await connection.confirmTransaction(
-  {
-    signature,
-    ...latest,
-  },
-  "confirmed"
+const signature = await signAndSend(
+  connection,
+  transaction,
+  signTransaction
 );
-
-if (confirmation.value.err) {
-  throw new Error("Winnings claim transaction failed.");
-}
 
 alert("Winnings successfully redeemed!");
 await refresh();

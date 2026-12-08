@@ -3,6 +3,7 @@
 "use client";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { Transaction } from "@solana/web3.js";
+import { signAndSend } from "../lib/send-transaction";
 import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 
@@ -21,7 +22,7 @@ type LPPosition = {
 };
 
 export default function LPDashboard() {
-  const { connected, publicKey, sendTransaction } = useWallet();
+  const { connected, publicKey, signTransaction } = useWallet();
   const { connection } = useConnection();
   const [positions, setPositions] = useState<LPPosition[]>([]);
   const [loading, setLoading] = useState(false);
@@ -105,23 +106,11 @@ async function executeLPAction(
     const transaction = Transaction.from(bytes);
 
 
-const latest = await connection.getLatestBlockhash("confirmed");
-transaction.recentBlockhash = latest.blockhash;
-
-const signature = await sendTransaction(transaction, connection);
-
-const confirmation = await connection.confirmTransaction(
-  {
-    signature,
-    ...latest,
-  },
-  "confirmed"
+const signature = await signAndSend(
+  connection,
+  transaction,
+  signTransaction
 );
-
-
-    if (confirmation.value.err) {
-      throw new Error("The transaction failed on Solana.");
-    }
 
     await refresh();
 
