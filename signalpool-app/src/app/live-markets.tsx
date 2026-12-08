@@ -22,6 +22,7 @@ export default function LiveMarkets() {
   const [sortMode, setSortMode] = useState<"newest" | "expiring">("newest");
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [now, setNow] = useState(0);
 
 const matchingMarkets = markets.filter((market) => {
   const query = searchQuery.trim().toLowerCase();
@@ -66,6 +67,12 @@ const displayedMarkets = [...matchingMarkets]
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    setNow(Math.floor(Date.now() / 1000));
+    const clock = window.setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
+    return () => window.clearInterval(clock);
   }, []);
 
   useEffect(() => {
@@ -174,13 +181,19 @@ const displayedMarkets = [...matchingMarkets]
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {displayedMarkets.map((market) => {
           const yes = market.yesPrice * 100;
+          const secondsRemaining = market.endTs - now;
+          const countdown = formatMarketCountdown(secondsRemaining);
+          const endingSoon = secondsRemaining > 0 && secondsRemaining <= 86400;
 
           return (
             <article
               key={market.address}
               className="rounded-2xl border border-white/10 bg-[#101A22] p-5"
             >
-              <div className="mb-5 flex items-center justify-between">
+              <div className="market-card-topline">
+                <span className={`market-countdown ${endingSoon ? "market-countdown-urgent" : ""} ${secondsRemaining <= 0 ? "market-countdown-ended" : ""}`}>
+                  {market.resolved ? "RESULT DECLARED" : secondsRemaining <= 0 ? "TIME EXPIRED" : `ENDS IN ${countdown}`}
+                </span>
                 <span className="text-xs font-bold text-[#a3f75b]">
                   ON-CHAIN
                 </span>
@@ -188,7 +201,7 @@ const displayedMarkets = [...matchingMarkets]
                 <span className="text-xs text-gray-400">
                   {market.resolved
                     ? `RESOLVED: ${market.winningSide === 1 ? "YES" : "NO"}`
-                    : market.endTs <= Date.now() / 1000
+                    : market.endTs <= now
                       ? "ENDED · AWAITING RESOLUTION"
                       : "ACTIVE"}
                 </span>
@@ -227,13 +240,13 @@ const displayedMarkets = [...matchingMarkets]
   onClick={() => setSelectedMarket(market)}
   disabled={
     market.resolved ||
-    market.endTs <= Date.now() / 1000
+    market.endTs <= now
   }
   className="mt-5 w-full rounded-xl bg-[#a3f75b] py-3 font-bold text-black hover:bg-[#b9ff7c] disabled:cursor-not-allowed disabled:opacity-30"
 >
   {market.resolved
     ? "Market Resolved"
-    : market.endTs <= Date.now() / 1000
+    : market.endTs <= now
       ? "Market Ended"
       : "Trade YES / NO"}
 </button>
@@ -257,4 +270,15 @@ const displayedMarkets = [...matchingMarkets]
 
     </section>
   );
+}
+
+
+function formatMarketCountdown(seconds: number) {
+  if (seconds <= 0) return "Ended";
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  if (days > 0) return `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m`;
+  return `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
 }
