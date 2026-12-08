@@ -129,139 +129,135 @@ await refresh();
     setClaimingMarket(null);
   }
 }
-  return (
-    <section
-      id="portfolio"
-      className="mx-auto max-w-7xl px-6 py-20"
-    >
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-3 text-sm font-bold tracking-widest text-[#a3f75b]">
-            YOUR POSITIONS
-          </p>
-          <h2 className="text-3xl font-bold text-white">
-            My Portfolio
-          </h2>
-          <p className="mt-2 text-gray-500">
-            Your actual YES and NO holdings on Solana.
-          </p>
-        </div>
+  const totalYes = positions.reduce((sum, position) => sum + position.yesTokens, 0);
+  const totalNo = positions.reduce((sum, position) => sum + position.noTokens, 0);
+  const resolvedCount = positions.filter((position) => position.resolved).length;
 
-        {connected && (
-          <button
-            onClick={() => void refresh()}
-            disabled={loading}
-            className="rounded-lg border border-white/20 px-5 py-3 text-sm text-white hover:bg-white/10"
-          >
-            {loading ? "Refreshing..." : "Refresh"}
-          </button>
-        )}
+  return (
+    <section id="portfolio" className="sp-portfolio-panel">
+      <div className="sp-portfolio-heading">
+        <div>
+          <span className="sp-kicker"><span className="sp-kicker-line" /> YOUR POSITIONS</span>
+          <h2>My portfolio</h2>
+          <p>Your live YES and NO holdings, read directly from Solana.</p>
+        </div>
+        <div className="sp-portfolio-heading-actions">
+          <span className="sp-position-count">{positions.length} {positions.length === 1 ? "POSITION" : "POSITIONS"}</span>
+          {connected && (
+            <button type="button" onClick={() => void refresh()} disabled={loading} className="sp-refresh-button">
+              <span className={loading ? "sp-refresh-glyph sp-spinning" : "sp-refresh-glyph"}>↻</span>
+              {loading ? "Refreshing" : "Refresh positions"}
+            </button>
+          )}
+        </div>
       </div>
 
+      {connected && (
+        <div className="sp-portfolio-stats">
+          <div className="sp-stat-card">
+            <span className="sp-stat-label">TOTAL POSITIONS</span>
+            <strong>{positions.length.toString().padStart(2, "0")}</strong>
+            <span className="sp-stat-note">Markets you hold</span>
+          </div>
+          <div className="sp-stat-card sp-stat-yes">
+            <span className="sp-stat-label">YES SHARES</span>
+            <strong>{totalYes.toLocaleString(undefined, { maximumFractionDigits: 3 })}</strong>
+            <span className="sp-stat-note">Conditional YES holdings</span>
+          </div>
+          <div className="sp-stat-card sp-stat-no">
+            <span className="sp-stat-label">NO SHARES</span>
+            <strong>{totalNo.toLocaleString(undefined, { maximumFractionDigits: 3 })}</strong>
+            <span className="sp-stat-note">Conditional NO holdings</span>
+          </div>
+          <div className="sp-stat-card sp-stat-resolved">
+            <span className="sp-stat-label">RESULTS DECLARED</span>
+            <strong>{resolvedCount.toString().padStart(2, "0")}</strong>
+            <span className="sp-stat-note">Resolved positions</span>
+          </div>
+        </div>
+      )}
+
       {!connected && (
-        <div className="rounded-2xl border border-white/10 bg-[#101A22] p-8 text-gray-400">
-          Connect your Phantom wallet to view your positions.
+        <div className="sp-empty-state">
+          <span className="sp-empty-icon">◈</span>
+          <h3>Your positions will appear here</h3>
+          <p>Connect your Phantom wallet to see the YES and NO shares you hold across markets.</p>
         </div>
       )}
 
       {connected && loading && positions.length === 0 && (
-        <p className="text-gray-400">
-          Loading your on-chain positions...
-        </p>
+        <div className="sp-empty-state"><span className="sp-loader" /><h3>Loading your positions</h3><p>Reading your token accounts and market data from Solana.</p></div>
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-500/20 p-5 text-red-400">
-          {error}
+        <div className="sp-inline-error" role="alert">
+          <strong>Portfolio couldn't refresh</strong>
+          <span>{error}</span>
+          <button type="button" onClick={() => void refresh()}>Try again</button>
         </div>
       )}
 
       {connected && !loading && !error && positions.length === 0 && (
-        <div className="rounded-2xl border border-white/10 bg-[#101A22] p-8 text-gray-400">
-          You don't have any YES or NO positions yet.
-          Trade a market to see your holdings here.
+        <div className="sp-empty-state">
+          <span className="sp-empty-icon">◫</span>
+          <h3>No positions yet</h3>
+          <p>When you buy YES or NO shares, your positions will appear here.</p>
+          <a href="#markets" className="sp-empty-link">Explore active markets <span>↗</span></a>
         </div>
       )}
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {positions.map((position) => {
-          const ended = position.endTs <= Date.now() / 1000;
+      {positions.length > 0 && (
+        <div className="sp-position-grid">
+          {positions.map((position) => {
+            const ended = position.endTs <= Date.now() / 1000;
+            const status = position.resolved ? "RESOLVED" : ended ? "ENDED · AWAITING RESULT" : "ACTIVE";
+            const statusClass = position.resolved ? "is-resolved" : ended ? "is-pending" : "is-active";
 
-          return (
-            <article
-              key={position.marketAddress}
-              className="rounded-2xl border border-white/10 bg-[#101A22] p-6"
-            >
-              <div className="mb-5 flex items-center justify-between gap-3">
-                <span className="text-xs font-bold text-[#a3f75b]">
-                  ON-CHAIN POSITION
-                </span>
-
-                <span className="text-xs text-gray-400">
-                  {position.resolved
-                    ? "RESOLVED"
-                    : ended
-                      ? "ENDED · AWAITING RESOLUTION"
-                      : "OPEN"}
-                </span>
-              </div>
-
-              <h3 className="mb-6 text-xl font-bold text-white">
-                {position.name}
-              </h3>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-xl border border-[#a3f75b]/20 bg-[#a3f75b]/5 p-4">
-                  <p className="text-xs text-gray-400">YES SHARES</p>
-                  <p className="mt-2 text-2xl font-bold text-[#a3f75b]">
-                    {position.yesTokens.toFixed(3)}
-                  </p>
-                  <p className="mt-2 text-xs text-gray-500">
-                    If YES wins: {position.yesTokens.toFixed(3)} mUSDC
-                  </p>
+            return (
+              <article key={position.marketAddress} className="sp-position-card">
+                <div className="sp-position-card-top">
+                  <span className="sp-position-type">PREDICTION POSITION</span>
+                  <span className={`sp-status-pill ${statusClass}`}><i />{status}</span>
                 </div>
-
-                <div className="rounded-xl border border-red-400/20 bg-red-400/5 p-4">
-                  <p className="text-xs text-gray-400">NO SHARES</p>
-                  <p className="mt-2 text-2xl font-bold text-red-400">
-                    {position.noTokens.toFixed(3)}
-                  </p>
-                  <p className="mt-2 text-xs text-gray-500">
-                    If NO wins: {position.noTokens.toFixed(3)} mUSDC
-                  </p>
+                <h3>{position.name}</h3>
+                <div className="sp-position-meta">
+                  <span>MARKET ACCOUNT</span>
+                  <span>{`${position.marketAddress.slice(0, 5)}…${position.marketAddress.slice(-5)}`}</span>
                 </div>
-              </div>
+                <div className="sp-holdings-grid">
+                  <div className="sp-holding-box sp-holding-yes">
+                    <span className="sp-holding-label"><i /> YES SHARES</span>
+                    <strong>{position.yesTokens.toLocaleString(undefined, { maximumFractionDigits: 4 })}</strong>
+                    <small>Conditional payout if YES wins</small>
+                  </div>
+                  <div className="sp-holding-box sp-holding-no">
+                    <span className="sp-holding-label"><i /> NO SHARES</span>
+                    <strong>{position.noTokens.toLocaleString(undefined, { maximumFractionDigits: 4 })}</strong>
+                    <small>Conditional payout if NO wins</small>
+                  </div>
+                </div>
+                <div className="sp-position-card-footer">
+                  <a href={`https://explorer.solana.com/address/${position.marketAddress}?cluster=devnet`} target="_blank" rel="noreferrer">
+                    View on Explorer <span>↗</span>
+                  </a>
+                  {position.resolved && (position.yesTokens > 0 || position.noTokens > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => void claimWinnings(position.marketAddress)}
+                      disabled={claimingMarket === position.marketAddress}
+                      className="sp-claim-button"
+                    >
+                      {claimingMarket === position.marketAddress ? "Preparing claim…" : "Claim winnings"}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
 
-              <a
-                href={`https://explorer.solana.com/address/${position.marketAddress}?cluster=devnet`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-6 inline-block text-xs text-blue-400 hover:underline"
-              >
-                View market on Solana Explorer →
-              </a>
-              {position.resolved &&
-  (position.yesTokens > 0 || position.noTokens > 0) && (
-    <button
-      onClick={() => void claimWinnings(position.marketAddress)}
-      disabled={claimingMarket === position.marketAddress}
-      className="mt-5 w-full rounded-xl bg-[#a3f75b] py-3 font-bold text-black disabled:opacity-40"
-    >
-      {claimingMarket === position.marketAddress
-        ? "Claiming..."
-        : "Claim Winnings"}
-    </button>
-  )}
-            </article>
-          );
-        })}
-      </div>
-
-      <p className="mt-6 text-xs text-gray-500">
-        Conditional payouts are illustrative: only winning tokens redeem
-        for 1 mUSDC each after authorized market resolution. This view
-        tracks token holdings, not historical cost basis or profit/loss.
-      </p>
+      <p className="sp-portfolio-footnote">Displayed shares are on-chain token balances. Winning tokens may be redeemed for mUSDC after an authorized market resolution; balances shown here are not profit or loss calculations.</p>
     </section>
   );
 }
