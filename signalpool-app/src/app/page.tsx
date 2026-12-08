@@ -117,19 +117,25 @@ export default function Home() {
     setActiveSection(currentTourStep.section);
 
     let frame = 0;
-    const updateRect = () => {
-      const element = document.querySelector<HTMLElement>(`[data-tour-target="${currentTourStep.target}"]`);
-      if (!element) {
-        setTourRect(null);
-        return;
-      }
-      let bounds = element.getBoundingClientRect();
-      if (bounds.top < 8 || bounds.bottom > window.innerHeight - 8) {
-        element.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        bounds = element.getBoundingClientRect();
-      }
-      setTourRect({ top: bounds.top, left: bounds.left, width: bounds.width, height: bounds.height });
-    };
+   const updateRect = () => {
+  const element = document.querySelector<HTMLElement>(
+    `[data-tour-target="${currentTourStep.target}"]`
+  );
+
+  if (!element) {
+    setTourRect(null);
+    return;
+  }
+
+  const bounds = element.getBoundingClientRect();
+
+  setTourRect({
+    top: bounds.top,
+    left: bounds.left,
+    width: bounds.width,
+    height: bounds.height,
+  });
+};
     frame = window.requestAnimationFrame(updateRect);
     window.addEventListener("resize", updateRect);
     window.addEventListener("scroll", updateRect, true);
