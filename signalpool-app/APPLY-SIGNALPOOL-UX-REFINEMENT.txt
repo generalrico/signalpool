@@ -1,0 +1,37 @@
+SIGNALPOOL UX REFINEMENT — APPLY INSTRUCTIONS
+
+This package contains six replacement files only:
+- src/app/page.tsx
+- src/app/globals.css
+- src/app/wallet-connect.tsx
+- src/app/portfolio.tsx
+- src/app/live-markets.tsx
+- src/app/community-launchpad.tsx
+
+It does NOT replace API routes, Solana helpers, providers, trade-panel.tsx,
+LP dashboard transaction code, or settlement transaction code.
+
+Features included:
+- Section-based navigation: Home shows the whole workspace; each workspace
+  category displays only its own section.
+- Persistent open/collapse sidebar with a mobile drawer and an always-visible
+  topbar toggle; compact topbar wallet shortcut opens the sidebar wallet panel.
+- Wallet card in sidebar with address copy, SOL/mUSDC balances, hide/show,
+  refresh and disconnect actions.
+- Responsive market search/sort controls and readable native select options.
+- Live-market expiry countdown and community-vault closing countdowns; urgent
+  countdowns turn red in the final 24 hours.
+- Community YES/NO commitment panels and prominent funding/launch status badges.
+- Launch feedback animation, green YES commit styling and green winnings-claim CTA.
+- Rewards coming-soon area with a gift-box animation that can be paused/resumed.
+- Fixed chat launcher and animated “Chat is coming soon” panel.
+- PREDICT pm-AMM footer branding and clearer Devnet warning text.
+- First-visit guided tour with spotlight, blur/dimming, previous/next and skip.
+
+APPLY:
+1. Extract this ZIP into the signalpool-app project root, merging folders and
+   replacing the six files listed above.
+2. In PowerShell, open the signalpool-app folder and run: npm.cmd run build
+3. Only if the build passes, commit and push the six files to GitHub.
+
+No backend or smart-contract logic is changed by this package.

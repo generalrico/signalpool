@@ -96,8 +96,7 @@ export default function WalletConnect() {
       <div className="wallet-identity">
         <span className="wallet-avatar" aria-hidden="true">P</span>
         <div className="wallet-identity-copy">
-          <span className="wallet-overline"><span className="wallet-live-dot" /> WALLET CONNECTED</span>
-          <strong>{shortAddress}</strong>
+          <span className="wallet-overline"><span className="wallet-live-dot" /> ON </span>
         </div>
         <button type="button" className="wallet-icon-button" onClick={() => void copyAddress()} title="Copy wallet address" aria-label="Copy wallet address">
           {copied ? "✓" : "▢"}
@@ -106,11 +105,11 @@ export default function WalletConnect() {
 
       <div className="wallet-balance-group">
         <div className="wallet-balance">
-          <span className="wallet-balance-label">SOL BALANCE</span>
+          <span className="wallet-balance-label">SOL</span>
           <strong className={`wallet-balance-value ${hidden ? "wallet-balance-hidden" : ""}`}>{hidden ? "••••••" : loading && !balances ? "…" : balances?.sol.toFixed(3) ?? "—"}</strong>
         </div>
         <div className="wallet-balance">
-          <span className="wallet-balance-label">MUSDC BALANCE</span>
+          <span className="wallet-balance-label">mUSDC</span>
           <strong className={`wallet-balance-value ${hidden ? "wallet-balance-hidden" : ""}`}>{hidden ? "••••••" : loading && !balances ? "…" : balances?.musdc.toFixed(2) ?? "—"}</strong>
         </div>
       </div>

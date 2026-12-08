@@ -68,8 +68,7 @@ function RewardsView() {
           </span>
         </span>
         <strong>Rewards coming soon</strong>
-        <span>{giftAnimating ? "Tap to pause the animation" : "Tap to play the animation"}</span>
-        <span className="rewards-gift-hint">A little something is on its way.</span>
+
       </button>
     </section>
   );
@@ -281,13 +280,7 @@ export default function Home() {
           <div className="tour-spotlight" style={{ top, left, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
         </>}
         {!rect && <div className="tour-shade tour-shade-full" />}
-        <div className="tour-card">
-          <div className="tour-card-top"><span>QUICK START GUIDE</span><strong>{tourIndex + 1} / {tourSteps.length}</strong></div>
-          <h2>{currentTourStep.title}</h2>
-          <p>{currentTourStep.body}</p>
-          <div className="tour-progress"><span style={{ width: `${((tourIndex + 1) / tourSteps.length) * 100}%` }} /></div>
-          <div className="tour-actions"><button type="button" className="tour-skip" onClick={finishTour}>Skip guide</button><div><button type="button" className="tour-previous" onClick={() => moveTour(-1)} disabled={tourIndex === 0}>Previous</button><button type="button" className="tour-next" onClick={() => moveTour(1)}>{tourIndex === tourSteps.length - 1 ? "Finish" : "Next"}</button></div></div>
-        </div>
+      
       </div>}
     </main>
   );
