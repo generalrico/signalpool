@@ -17,7 +17,7 @@ const MUSDC_MINT = new PublicKey(
   "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ"
 );
 
-const RPC_URL = "https://api.devnet.solana.com";
+const RPC_URL = (process.env.SOLANA_RPC_URL || (process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com"));
 
 export async function GET() {
   return NextResponse.json({

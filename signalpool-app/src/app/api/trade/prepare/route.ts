@@ -15,7 +15,7 @@ import {
 import { PmAmmClient } from "@pm-amm/sdk";
 import { quoteSwap, minOutput } from "@/lib/pm-amm-helpers";
 
-const RPC_URL = "https://api.devnet.solana.com";
+const RPC_URL = (process.env.SOLANA_RPC_URL || (process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com"));
 
 const PROGRAM_ID = new PublicKey(
   "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"

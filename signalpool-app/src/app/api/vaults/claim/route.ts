@@ -16,7 +16,7 @@ const MINT = new PublicKey(
   "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ"
 );
 
-const RPC = "https://api.devnet.solana.com";
+const RPC = (process.env.SOLANA_RPC_URL || (process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com"));
 
 function getClient() {
   const connection = new Connection(RPC, "confirmed");

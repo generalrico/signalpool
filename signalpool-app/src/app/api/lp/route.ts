@@ -26,7 +26,7 @@ export async function GET(request: Request) {await connection();
     const owner = new PublicKey(wallet);
 
     const connection = new Connection(
-      "https://api.devnet.solana.com",
+      (process.env.SOLANA_RPC_URL || (process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com")),
       "confirmed"
     );
 

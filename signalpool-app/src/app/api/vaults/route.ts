@@ -14,7 +14,7 @@ const MUSDC_MINT = new PublicKey(
 export async function GET() {
   try {
     const connection = new Connection(
-      "https://api.devnet.solana.com",
+      (process.env.SOLANA_RPC_URL || (process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com")),
       "confirmed"
     );
 

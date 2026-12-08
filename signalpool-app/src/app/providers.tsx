@@ -16,7 +16,7 @@ export default function Providers({
 }: {
   children: React.ReactNode;
 }) {
-  const endpoint = "https://api.devnet.solana.com";
+  const endpoint = (process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.devnet.solana.com");
 
   const wallets = useMemo(
     () => [new PhantomWalletAdapter()],

@@ -4,7 +4,7 @@ import { Connection, PublicKey } from "@solana/web3.js";
 import { PmAmmClient } from "@pm-amm/sdk";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
-const RPC_URL = "https://api.devnet.solana.com";
+const RPC_URL = (process.env.SOLANA_RPC_URL || (process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com"));
 
 const PROGRAM_ID = new PublicKey(
   "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"

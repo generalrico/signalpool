@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     const connection = new Connection(
-      "https://api.devnet.solana.com",
+      (process.env.SOLANA_RPC_URL || (process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com")),
       "confirmed"
     );
 
