@@ -104,16 +104,20 @@ async function executeLPAction(
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
     const transaction = Transaction.from(bytes);
 
-    const signature = await sendTransaction(transaction, connection);
 
-    const confirmation = await connection.confirmTransaction(
-      {
-        signature,
-        blockhash: data.blockhash,
-        lastValidBlockHeight: data.lastValidBlockHeight,
-      },
-      "confirmed"
-    );
+const latest = await connection.getLatestBlockhash("confirmed");
+transaction.recentBlockhash = latest.blockhash;
+
+const signature = await sendTransaction(transaction, connection);
+
+const confirmation = await connection.confirmTransaction(
+  {
+    signature,
+    ...latest,
+  },
+  "confirmed"
+);
+
 
     if (confirmation.value.err) {
       throw new Error("The transaction failed on Solana.");

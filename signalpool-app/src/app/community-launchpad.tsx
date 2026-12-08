@@ -164,19 +164,23 @@ useEffect(() => {
       decodeBase64(data.transaction)
     );
 
-    const signature = await sendTransaction(
-      transaction,
-      connection
-    );
 
-    const confirmation = await connection.confirmTransaction(
-      {
-        signature,
-        blockhash: data.blockhash,
-        lastValidBlockHeight: data.lastValidBlockHeight,
-      },
-      "confirmed"
-    );
+const latest = await connection.getLatestBlockhash("confirmed");
+transaction.recentBlockhash = latest.blockhash;
+
+const signature = await sendTransaction(
+  transaction,
+  connection
+);
+
+const confirmation = await connection.confirmTransaction(
+  {
+    signature,
+    ...latest,
+  },
+  "confirmed"
+);
+
 
     if (confirmation.value.err) {
       throw new Error("The Solana transaction failed.");

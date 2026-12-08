@@ -110,19 +110,22 @@ try {
         decodeBase64(data.transaction)
       );
 
-      const signature = await sendTransaction(
-        transaction,
-        connection
-      );
 
-      const result = await connection.confirmTransaction(
-        {
-          signature,
-          blockhash: data.blockhash,
-          lastValidBlockHeight: data.lastValidBlockHeight,
-        },
-        "confirmed"
-      );
+const latest = await connection.getLatestBlockhash("confirmed");
+transaction.recentBlockhash = latest.blockhash;
+
+const signature = await sendTransaction(
+  transaction,
+  connection
+);
+
+const result = await connection.confirmTransaction(
+  {
+    signature,
+    ...latest,
+  },
+  "confirmed"
+);
 
       if (result.value.err) {
         throw new Error("Market resolution transaction failed.");
