@@ -245,7 +245,7 @@ await refresh();
                       type="button"
                       onClick={() => void claimWinnings(position.marketAddress)}
                       disabled={claimingMarket === position.marketAddress}
-                      className="sp-claim-button"
+                      className="sp-claim-button sp-claim-button-green"
                     >
                       {claimingMarket === position.marketAddress ? "Preparing claim…" : "Claim winnings"}
                     </button>

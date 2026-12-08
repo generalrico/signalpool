@@ -75,7 +75,7 @@ export default function WalletConnect() {
 
   if (!connected || !walletAddress) {
     return (
-      <div className="wallet-control wallet-disconnected">
+      <div className="wallet-control wallet-disconnected sidebar-wallet-disconnected">
         <span className="wallet-network-caption"><span className="network-pulse" /> PHANTOM WALLET</span>
         <button
           type="button"
@@ -92,7 +92,7 @@ export default function WalletConnect() {
   }
 
   return (
-    <div className="wallet-control wallet-connected-card" aria-label="Connected wallet and balances">
+    <div className="wallet-control wallet-connected-card sidebar-wallet-connected" aria-label="Connected wallet and balances">
       <div className="wallet-identity">
         <span className="wallet-avatar" aria-hidden="true">P</span>
         <div className="wallet-identity-copy">
@@ -107,11 +107,11 @@ export default function WalletConnect() {
       <div className="wallet-balance-group">
         <div className="wallet-balance">
           <span className="wallet-balance-label">SOL BALANCE</span>
-          <strong className="wallet-balance-value">{hidden ? "••••••" : loading && !balances ? "…" : balances?.sol.toFixed(3) ?? "—"}</strong>
+          <strong className={`wallet-balance-value ${hidden ? "wallet-balance-hidden" : ""}`}>{hidden ? "••••••" : loading && !balances ? "…" : balances?.sol.toFixed(3) ?? "—"}</strong>
         </div>
         <div className="wallet-balance">
           <span className="wallet-balance-label">MUSDC BALANCE</span>
-          <strong className="wallet-balance-value">{hidden ? "••••••" : loading && !balances ? "…" : balances?.musdc.toFixed(2) ?? "—"}</strong>
+          <strong className={`wallet-balance-value ${hidden ? "wallet-balance-hidden" : ""}`}>{hidden ? "••••••" : loading && !balances ? "…" : balances?.musdc.toFixed(2) ?? "—"}</strong>
         </div>
       </div>
 

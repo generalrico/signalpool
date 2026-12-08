@@ -249,7 +249,7 @@ button:disabled { cursor: not-allowed; }
 }
 #community-markets article:hover, #lp-dashboard article:hover, #market-resolution article:hover, #markets article:hover { transform: translateY(-2px); border-color: rgba(235,166,101,.42) !important; box-shadow: 0 12px 28px rgba(0,0,0,.16); }
 .dashboard-content [class*="text-gray-500"], .dashboard-content [class*="text-gray-600"], .dashboard-content [class*="text-gray-400"] { color: #b6a492 !important; }
-.dashboard-content [class*="text-gray-300"] { color: #d8c6b4 !important; }
+.dashboard-content [class*="text-gray-300"] { color: #fafbf9 !important; }
 .dashboard-content [class*="text-white"] { color: #fff2e5 !important; }
 .dashboard-content [class*="text-[#a3f75b]"] { color: var(--sp-accent-bright) !important; }
 .dashboard-content [class*="bg-[#a3f75b]"] { background: linear-gradient(110deg, #edbd8b, #c77a43) !important; color: #201107 !important; }

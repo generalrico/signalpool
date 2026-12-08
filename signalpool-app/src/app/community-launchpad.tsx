@@ -61,7 +61,19 @@ export default function CommunityLaunchpad() {
 
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [clockNow, setClockNow] = useState(0);
+  const [launchCelebration, setLaunchCelebration] = useState<string | null>(null);
+  const [launchingVault, setLaunchingVault] = useState<string | null>(null);
 
+useEffect(() => {
+  setClockNow(Math.floor(Date.now() / 1000));
+
+  const clock = window.setInterval(() => {
+    setClockNow(Math.floor(Date.now() / 1000));
+  }, 1000);
+
+  return () => window.clearInterval(clock);
+}, []);
   const loadVaults = useCallback(async () => {
     setLoading(true);
 
@@ -256,6 +268,7 @@ export default function CommunityLaunchpad() {
     }
 
     setBusy(true);
+    setLaunchingVault(vaultPda);
 
     try {
       const result = await executePreparedTransaction(
@@ -266,6 +279,8 @@ export default function CommunityLaunchpad() {
       setNotice(
         `Community market launched! Market: ${result.marketPda}`
       );
+      setLaunchCelebration(vaultPda);
+      window.setTimeout(() => setLaunchCelebration(null), 2200);
 
       await loadVaults();
     } catch (err) {
@@ -274,6 +289,7 @@ export default function CommunityLaunchpad() {
       );
     } finally {
       setBusy(false);
+      setLaunchingVault(null);
     }
   }
   async function claimLP(vaultPda: string) {
@@ -541,8 +557,9 @@ export default function CommunityLaunchpad() {
               (vault.total / vault.minimum) * 100
             );
 
-            const commitOpen =
-              Date.now() / 1000 < vault.commitEndTs;
+            const secondsToClose = vault.commitEndTs - clockNow;
+            const commitOpen = secondsToClose > 0;
+            const closingSoon = secondsToClose > 0 && secondsToClose <= 86400;
 
             const canLaunch =
               !vault.launched &&
@@ -552,14 +569,13 @@ export default function CommunityLaunchpad() {
             return (
               <article
                 key={vault.vaultPda}
-                className="rounded-2xl border border-white/10 bg-[#101A22] p-6"
+                className={`rounded-2xl border border-white/10 bg-[#101A22] p-6 vault-card ${launchCelebration === vault.vaultPda && vault.launched ? "vault-launch-celebrate" : ""}`}
               >
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <span className="text-xs font-bold tracking-wider text-[#a3f75b]">
-                    COMMUNITY VAULT
+                <div className="vault-card-topline">
+                  <span className={`vault-countdown ${closingSoon ? "vault-countdown-urgent" : ""} ${!commitOpen && !vault.launched ? "vault-countdown-ended" : ""}`}>
+                    {vault.launched ? "MARKET IS LIVE" : commitOpen ? `CLOSES IN ${formatCountdown(secondsToClose)}` : "FUNDING WINDOW CLOSED"}
                   </span>
-
-                  <span className="text-xs text-gray-400">
+                  <span className={`vault-status-badge ${vault.launched ? "vault-status-launched" : commitOpen ? "vault-status-open" : vault.total >= vault.minimum ? "vault-status-ready" : "vault-status-unmet"}`}>
                     {vault.launched
                       ? "MARKET LAUNCHED"
                       : commitOpen
@@ -592,16 +608,16 @@ export default function CommunityLaunchpad() {
                 </div>
 
                 <div className="mb-6 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-[#008000]/5 p-4">
-                    <p className="text-xs text-gray-500">YES COMMITMENTS</p>
-                    <p className="mt-2 text-xl font-bold text-[#a3f75b]">
+                  <div className="vault-commitment vault-commitment-yes rounded-xl p-4">
+                    <p className="vault-commitment-label">YES COMMITMENTS</p>
+                    <p className="vault-commitment-value mt-2 text-xl font-bold">
                       {vault.yesTotal.toFixed(2)}
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-red-400/5 p-4">
-                    <p className="text-xs text-gray-500">NO COMMITMENTS</p>
-                    <p className="mt-2 text-xl font-bold text-red-400">
+                  <div className="vault-commitment vault-commitment-no rounded-xl p-4">
+                    <p className="vault-commitment-label">NO COMMITMENTS</p>
+                    <p className="vault-commitment-value mt-2 text-xl font-bold">
                       {vault.noTotal.toFixed(2)}
                     </p>
                   </div>
@@ -618,7 +634,7 @@ export default function CommunityLaunchpad() {
                     <button
                       onClick={() => void commitToVault(vault.vaultPda, "yes")}
                       disabled={busy || !connected}
-                      className="rounded-xl bg-[#a3f75b] py-3 font-bold text-black hover:bg-[#b9ff7c] disabled:opacity-40"
+                      className="rounded-xl bg-[#a3f75b] py-3 font-bold text-black hover:bg-[#b9ff7c] disabled:opacity-40 vault-commit-yes-button"
                     >
                       Commit YES
                     </button>
@@ -637,9 +653,9 @@ export default function CommunityLaunchpad() {
                   <button
                     onClick={() => void launchVault(vault.vaultPda)}
                     disabled={busy || !connected}
-                    className="w-full rounded-xl bg-[#a3f75b] py-3 font-bold text-black hover:bg-[#b9ff7c] disabled:opacity-40"
+                    className={`w-full rounded-xl bg-[#a3f75b] py-3 font-bold text-black hover:bg-[#b9ff7c] disabled:opacity-40 vault-launch-button ${launchingVault === vault.vaultPda ? "vault-launch-processing" : ""}`}
                   >
-                    Launch Funded Market
+                    {busy ? "Launching…" : "Launch Funded Market"}
                   </button>
                 )}
 
@@ -700,4 +716,15 @@ export default function CommunityLaunchpad() {
       </div>
     </section>
   );
+}
+
+
+function formatCountdown(seconds: number) {
+  if (seconds <= 0) return "00h 00m 00s";
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  if (days > 0) return `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m`;
+  return `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
 }
